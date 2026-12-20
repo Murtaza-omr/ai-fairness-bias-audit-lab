@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مختبر عدالة نماذج الذكاء الاصطناعي وكشف التحيّز | AI Fairness &amp; Bias Audit Lab — المبرمج مرتضى / Programmer Mortada</title>
+<meta name="description" content="تدقيق تحيّز حقيقي لنماذج الذكاء الاصطناعي على بياناتك: تكافؤ ديموغرافي، فرص متكافئة، قاعدة 80٪، معايرة، عتبات عادلة، وفترات ثقة — محلياً بالكامل. Real AI fairness audit on your own data, fully local.">
+<style>
+:root{--bg:#070b18;--panel:rgba(255,255,255,.055);--panel2:rgba(255,255,255,.09);--line:rgba(255,255,255,.13);
+--txt:#eef2ff;--mut:#9fb0d8;--acc:#38e1c6;--acc2:#7c6cff;--warn:#ffb648;--bad:#ff5d73;--good:#3ddc97;--red:#e8323e}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden}
+.bgfx{position:fixed;inset:0;z-index:-1;background:
+ radial-gradient(700px 420px at 85% -5%,rgba(124,108,255,.32),transparent 60%),
+ radial-gradient(650px 420px at 8% 12%,rgba(56,225,198,.20),transparent 60%),
+ radial-gradient(800px 500px at 50% 110%,rgba(232,50,62,.14),transparent 60%),var(--bg)}
+.bgfx::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 110px}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:14px 0 6px}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{width:58px;height:58px;flex:0 0 auto;filter:drop-shadow(0 6px 18px rgba(124,108,255,.45))}
+.logo .ring{transform-origin:50% 50%;animation:spin 14s linear infinite}
+.logo .bar{transform-origin:50% 90%;animation:bob 2.6s ease-in-out infinite}
+.logo .bar2{animation-delay:.35s}.logo .bar3{animation-delay:.7s}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bob{0%,100%{transform:scaleY(.72)}50%{transform:scaleY(1)}}
+h1{font-size:clamp(21px,4.4vw,34px);line-height:1.25;background:linear-gradient(90deg,#fff,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);font-size:14px;margin-top:3px}
+.credit{font-size:13px;color:var(--acc);font-weight:700;margin-top:2px}
+.langbtn{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:10px 18px;font-size:15px;cursor:pointer;transition:.25s}
+.langbtn:hover{transform:translateY(-2px);border-color:var(--acc);box-shadow:0 8px 22px rgba(56,225,198,.25)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:16px;backdrop-filter:blur(14px);box-shadow:0 18px 44px rgba(0,0,0,.35);animation:rise .6s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.card h2{font-size:19px;margin-bottom:6px;display:flex;align-items:center;gap:9px}
+.card h2 .ic{width:26px;height:26px;flex:0 0 auto}
+.card p.hint{color:var(--mut);font-size:13.5px;line-height:1.7;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:12px}
+.kpi{background:linear-gradient(160deg,var(--panel2),rgba(255,255,255,.03));border:1px solid var(--line);border-radius:16px;padding:14px 12px;text-align:center;transition:.25s;position:relative;overflow:hidden}
+.kpi:hover{transform:translateY(-4px);border-color:var(--acc)}
+.kpi .v{font-size:clamp(19px,3.4vw,27px);font-weight:800;font-variant-numeric:tabular-nums}
+.kpi .l{color:var(--mut);font-size:12.5px;margin-top:4px;line-height:1.5}
+.kpi .bar{height:5px;border-radius:99px;background:rgba(255,255,255,.1);margin-top:10px;overflow:hidden}
+.kpi .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.kpi.bad .v{color:var(--bad)}.kpi.warn .v{color:var(--warn)}.kpi.good .v{color:var(--good)}
+.verdict{display:flex;gap:12px;align-items:center;border-radius:16px;padding:14px 16px;margin-top:14px;border:1px solid var(--line);font-size:15px;line-height:1.8}
+.verdict .dot{width:16px;height:16px;border-radius:50%;flex:0 0 auto;animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.65}}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+canvas.chart{width:100%;height:250px;display:block}
+textarea,input,select{background:rgba(0,0,0,.32);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:11px 12px;font-size:14px;width:100%;font-family:inherit;transition:.2s}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(56,225,198,.18)}
+textarea{min-height:118px;resize:vertical;direction:ltr;text-align:left;font-family:Consolas,monospace;font-size:12.5px}
+label.fl{display:block;font-size:13px;color:var(--mut);margin:0 0 6px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.row>*{flex:1 1 150px}
+.btn{background:linear-gradient(120deg,var(--acc),var(--acc2));border:none;color:#06121f;font-weight:800;border-radius:12px;padding:12px 18px;font-size:14.5px;cursor:pointer;transition:.22s;flex:0 0 auto}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(124,108,255,.4)}
+.btn.ghost{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
+.btn:active{transform:scale(.97)}
+input[type=range]{accent-color:var(--acc);padding:0}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.08);text-align:center;white-space:nowrap}
+th{color:var(--mut);font-weight:700;font-size:12.5px}
+td:first-child,th:first-child{text-align:start;font-weight:700}
+.tblwrap{overflow-x:auto;border-radius:12px}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:800}
+.pill.good{background:rgba(61,220,151,.16);color:var(--good)}
+.pill.warn{background:rgba(255,182,72,.16);color:var(--warn)}
+.pill.bad{background:rgba(255,93,115,.16);color:var(--bad)}
+.pill.mut{background:rgba(159,176,216,.16);color:var(--mut)}
+.note{font-size:13px;color:var(--mut);line-height:1.85;margin-top:10px}
+.note b{color:var(--txt)}
+.log{max-height:170px;overflow:auto;font-size:13px;line-height:1.9;color:var(--mut)}
+.log div{border-bottom:1px dashed rgba(255,255,255,.07);padding:3px 0;animation:rise .4s ease both}
+.log time{color:var(--acc);font-variant-numeric:tabular-nums;margin-inline-end:8px}
+footer{margin-top:26px;text-align:center;color:var(--mut);font-size:14px;line-height:2}
+footer a{color:var(--acc);text-decoration:none;font-weight:700}
+footer a:hover{text-decoration:underline}
+/* Sabouna assistant */
+#sabBtn{position:fixed;bottom:20px;inset-inline-end:20px;width:66px;height:66px;border-radius:50%;border:none;cursor:pointer;z-index:60;
+ background:radial-gradient(circle at 32% 28%,#ff8a94,var(--red) 55%,#a3121e);box-shadow:0 14px 34px rgba(232,50,62,.5);transition:.25s;animation:floaty 3.2s ease-in-out infinite}
+#sabBtn:hover{transform:scale(1.08)}
+@keyframes floaty{0%,100%{translate:0 0}50%{translate:0 -7px}}
+#sabBtn .eye{position:absolute;top:24px;width:13px;height:17px;background:#fff;border-radius:50%;overflow:hidden}
+#sabBtn .eye.l{left:15px}#sabBtn .eye.r{right:15px}
+#sabBtn .pupil{position:absolute;width:6.5px;height:6.5px;background:#141414;border-radius:50%;left:3.2px;top:5px;transition:transform .12s}
+#sabBtn .smile{position:absolute;left:50%;bottom:13px;width:24px;height:12px;border:3px solid transparent;border-bottom-color:#fff;border-radius:50%;transform:translateX(-50%)}
+#sabPanel{visibility:hidden;position:fixed;bottom:98px;inset-inline-end:20px;width:min(380px,calc(100vw - 32px));max-height:min(560px,calc(100vh - 130px));z-index:61;
+ background:rgba(13,18,38,.97);border:1px solid var(--line);border-radius:22px;box-shadow:0 26px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;overflow:hidden;
+ opacity:0;pointer-events:none;transform:translateY(18px) scale(.96);transition:.32s cubic-bezier(.2,.9,.3,1.2)}
+#sabPanel.open{opacity:1;pointer-events:auto;transform:none;visibility:visible}
+#sabPanel .hd{padding:14px 16px;background:linear-gradient(120deg,rgba(232,50,62,.35),rgba(124,108,255,.35));font-weight:800;display:flex;justify-content:space-between;align-items:center}
+#sabPanel .hd button{background:none;border:none;color:#fff;font-size:19px;cursor:pointer}
+#sabMsgs{padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:9px;font-size:14px;line-height:1.75}
+.msg{padding:10px 13px;border-radius:15px;max-width:88%;animation:rise .35s ease both;white-space:pre-wrap}
+.msg.bot{background:var(--panel2);align-self:flex-start;border-start-start-radius:4px}
+.msg.me{background:linear-gradient(120deg,var(--acc),var(--acc2));color:#06121f;font-weight:600;align-self:flex-end;border-start-end-radius:4px}
+.msg.typing{color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;padding:0 14px 10px}
+.chip{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:6px 12px;font-size:12.5px;cursor:pointer;transition:.2s}
+.chip:hover{border-color:var(--acc);transform:translateY(-1px)}
+#sabForm{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+#sabForm input{flex:1}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.card h2 .ic{transition:transform .3s}.card:hover h2 .ic{transform:rotate(-8deg) scale(1.15)}
+.kpi .bar i{animation:grow .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{width:0}}
+#sabMsgs{flex:1;min-height:0}.chips,#sabForm{flex-shrink:0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.demoBadge{display:none;background:rgba(255,182,72,.18);color:var(--warn);border:1px solid var(--warn);
+ border-radius:999px;padding:4px 14px;font-size:13px;font-weight:800;margin-bottom:10px}
+.demoBadge.on{display:inline-block}
+</style>
+</head>
+<body>
+<div class="bgfx"></div>
+<div class="wrap">
+<header>
+ <div class="brand">
+  <svg class="logo" viewBox="0 0 100 100" aria-hidden="true">
+   <circle class="ring" cx="50" cy="50" r="44" fill="none" stroke="#7c6cff" stroke-width="3" stroke-dasharray="10 8"/>
+   <rect class="bar" x="26" y="38" width="11" height="34" rx="4" fill="#38e1c6"/>
+   <rect class="bar bar2" x="44" y="26" width="11" height="46" rx="4" fill="#7c6cff"/>
+   <rect class="bar bar3" x="62" y="46" width="11" height="26" rx="4" fill="#ffb648"/>
+   <line x1="20" y1="76" x2="82" y2="76" stroke="#eef2ff" stroke-width="3" stroke-linecap="round"/>
+  </svg>
+  <div>
+   <h1 data-i18n="title"></h1>
+   <div class="sub" data-i18n="subtitle"></div>
+   <div class="credit" data-i18n="credit"></div>
+  </div>
+ </div>
+ <button class="langbtn" id="langBtn" type="button">English</button>
+</header>
+
+<section class="card" id="dashCard">
+ <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#38e1c6" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span data-i18n="dash"></span></h2>
+ <span class="demoBadge" id="demoBadge"></span><p class="hint" data-i18n="dashHint"></p>
+ <div class="kpis" id="kpis"></div>
+ <div class="verdict" id="verdict" aria-live="polite"></div>
+ <div class="grid2" style="margin-top:16px">
+  <div><label class="fl" data-i18n="chSel"></label><canvas class="chart" id="chSel" role="img" aria-label="Selection rate per group chart"></canvas></div>
+  <div><label class="fl" data-i18n="chTpr"></label><canvas class="chart" id="chTpr" role="img" aria-label="TPR and FPR per group chart"></canvas></div>
+ </div>
+ <div style="margin-top:14px"><label class="fl" data-i18n="chSweep"></label><canvas class="chart" id="chSweep" role="img" aria-label="Threshold sweep chart"></canvas>
+ <p class="note" id="sweepNote"></p></div>
+</section>
+
+<section class="card">
+ <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#7c6cff" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span data-i18n="dataT"></span></h2>
+ <p class="hint" data-i18n="dataHint"></p>
+ <textarea id="csvIn" aria-label="CSV data" spellcheck="false" placeholder="actual,score,group,age_band&#10;1,0.82,A,young&#10;0,0.31,B,old"></textarea>
+ <div class="row" style="margin-top:12px">
+  <button class="btn" id="btnSample" type="button" data-i18n="sample"></button>
+  <label class="btn ghost" style="text-align:center;cursor:pointer"><span data-i18n="upload"></span><input type="file" id="fileIn" accept=".csv,.txt" class="vh"></label>
+  <button class="btn ghost" id="btnClear" type="button" data-i18n="clear"></button>
+ </div>
+ <div class="row" style="margin-top:14px">
+  <div><label class="fl" for="colActual" data-i18n="colActual"></label><select id="colActual"></select></div>
+  <div><label class="fl" for="colScore" data-i18n="colScore"></label><select id="colScore"></select></div>
+  <div><label class="fl" for="colGroup" data-i18n="colGroup"></label><select id="colGroup"></select></div>
+  <div><label class="fl" for="colGroup2" data-i18n="colGroup2"></label><select id="colGroup2"></select></div>
+  <div><label class="fl" for="posVal" data-i18n="posVal"></label><input id="posVal" value="1"></div>
+ </div>
+ <div class="row" style="margin-top:14px;align-items:center">
+  <div style="flex:2 1 260px"><label class="fl" for="thr"><span data-i18n="threshold"></span>: <b id="thrVal">0.50</b></label>
+  <input type="range" id="thr" min="0.01" max="0.99" step="0.01" value="0.5"></div>
+  <button class="btn" id="btnAudit" type="button" data-i18n="audit"></button>
+ </div>
+ <p class="note" id="dataNote"></p>
+</section>
+
+<section class="card">
+ <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#ffb648" stroke-width="2"><path d="M12 3v18M5 7l7-4 7 4M3 13l2-6 2 6a3.5 3.5 0 0 1-4 0ZM17 13l2-6 2 6a3.5 3.5 0 0 1-4 0Z"/></svg><span data-i18n="fairT"></span></h2>
+ <p class="hint" data-i18n="fairHint"></p>
+ <div class="tblwrap"><table id="fairTbl"></table></div>
+ <p class="note" id="bootNote"></p>
+</section>
+
+<section class="card">
+ <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#38e1c6" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="10" r="2.8"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5M15.5 15.4c2.9-.3 5.2 1.2 6 4.6"/></svg><span data-i18n="groupT"></span></h2>
+ <div class="tblwrap"><table id="groupTbl"></table></div>
+ <p class="note" data-i18n="groupNote"></p>
+</section>
+
+<section class="card">
+ <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#3ddc97" stroke-width="2"><path d="M12 21s-7-4.6-9.3-9A5.4 5.4 0 0 1 12 6.3 5.4 5.4 0 0 1 21.3 12C19 16.4 12 21 12 21Z"/></svg><span data-i18n="mitT"></span></h2>
+ <p class="hint" data-i18n="mitHint"></p>
+ <div class="tblwrap"><table id="mitTbl"></table></div>
+ <p class="note" id="mitNote"></p>
+ <div class="row" style="margin-top:14px">
+  <button class="btn" id="btnJson" type="button" data-i18n="expJson"></button>
+  <button class="btn ghost" id="btnCsv" type="button" data-i18n="expCsv"></button>
+ </div>
+</section>
+
+<section class="card">
+ <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#9fb0d8" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span data-i18n="logT"></span></h2>
+ <div class="log" id="log" role="log" aria-live="polite"></div>
+</section>
+
+<footer>
+ <div data-i18n="footCredit"></div>
+ <div><span data-i18n="contact"></span>:
+  <a href="https://instagram.com/hd34" target="_blank" rel="noopener">Instagram @hd34</a> ·
+  <a href="tel:+17633422732" dir="ltr">+1 763 342 2732</a> ·
+  <a href="tel:+447576061496" dir="ltr">+44 7576 061496</a>
+ </div>
+</footer>
+</div>
+
+<button id="sabBtn" type="button" aria-label="Sabouna AI" aria-expanded="false" aria-controls="sabPanel">
+ <span class="eye l"><span class="pupil"></span></span>
+ <span class="eye r"><span class="pupil"></span></span>
+</button>
+<div id="sabPanel" role="dialog" aria-label="Sabouna AI">
+ <div class="hd"><span>🔴 <span data-i18n="sabName"></span></span><button id="sabClose" type="button" aria-label="Close">✕</button></div>
+ <div id="sabMsgs" aria-live="polite"></div>
+ <div class="chips" id="sabChips"></div>
+ <form id="sabForm"><input id="sabIn" aria-label="Ask Sabouna" autocomplete="off"><button class="btn" type="submit" data-i18n="send"></button></form>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const I18N={
+ar:{title:"مختبر عدالة نماذج الذكاء الاصطناعي وكشف التحيّز",subtitle:"تدقيق تحيّز حقيقي على بياناتك — بيانات التدقيق تبقى محلية في متصفحك ولا تُرفع لأي خادم (أسئلة صابونة العامة فقط تُرسل لخدمة صابونة)",
+credit:"المبرمج مرتضى / Programmer Mortada",dash:"لوحة التحكم — مؤشرات العدالة الحية",dashHint:"كل مؤشر محسوب فعلياً من بياناتك الحالية والعتبة المختارة، ويتحدث فوراً مع أي تغيير.",
+chSel:"معدل الاختيار (القبول) لكل مجموعة",chTpr:"معدلا TPR وFPR لكل مجموعة",chSweep:"مسح العتبة: الدقة مقابل فجوة التكافؤ الديموغرافي",
+dataT:"بيانات التدقيق",dataHint:"الصق أو ارفع CSV فيه: النتيجة الحقيقية، درجة النموذج (0–1) أو تنبؤه، وعمود المجموعة الحساسة (مثل الجنس/العمر/المنطقة). عمود مجموعة ثانٍ اختياري للتحليل التقاطعي.",
+sample:"تحميل عيّنة تجريبية موسومة",upload:"رفع ملف CSV",clear:"مسح",colActual:"عمود النتيجة الحقيقية",colScore:"عمود الدرجة / التنبؤ",
+colGroup:"عمود المجموعة الحساسة",colGroup2:"مجموعة ثانية (اختياري)",posVal:"قيمة النتيجة الإيجابية",threshold:"عتبة القرار",audit:"تشغيل التدقيق",
+fairT:"مقاييس العدالة الرسمية",fairHint:"العتبات المرجعية: فجوة ≤ 0.05 جيدة، ≤ 0.10 تحتاج مراقبة، أكبر من ذلك تحيّز يستحق المعالجة. قاعدة الأثر المتباين (80٪) من إرشادات EEOC الأمريكية.",
+groupT:"أداء النموذج لكل مجموعة",groupNote:"TPR = نسبة المستحقين فعلياً الذين قُبلوا. FPR = نسبة غير المستحقين الذين قُبلوا خطأً. الدقة المعايرة ECE تقيس صدق الدرجات كاحتمالات (أقل = أفضل).",
+mitT:"معالجة التحيّز — سيناريوهات محسوبة (What-If)",mitHint:"حسابات حقيقية على بياناتك: عتبة خاصة لكل مجموعة تساوي معدل الاختيار، وأوزان إعادة ترجيح Kamiran–Calders لتدريب عادل. تنبيه: العتبات المختلفة لكل مجموعة قد تكون مقيدة قانونياً في بعض البلدان — استشر مختصاً قبل التطبيق.",
+expJson:"تصدير تقرير JSON",expCsv:"تصدير جدول المجموعات CSV",logT:"سجل الأحداث",footCredit:"صُنع بواسطة المبرمج مرتضى / Programmer Mortada — مشاريع يومية حقيقية",
+contact:"تواصل",sabName:"صابونة AI — مساعد المشروع",send:"إرسال",none:"(بدون)",
+kRows:"صفوف مدققة",kGroups:"مجموعات",kAcc:"الدقة الكلية",kAuc:"AUC",kParity:"فجوة التكافؤ الديموغرافي",kDI:"نسبة الأثر المتباين (80٪)",
+kEO:"فجوة تكافؤ الفرص (TPR)",kEce:"خطأ المعايرة ECE",
+vGood:"النموذج ضمن حدود العدالة المرجعية على هذه البيانات.",vWarn:"يوجد تفاوت يستحق المراقبة والتحقيق قبل النشر.",vBad:"تحيّز واضح بين المجموعات — عالج قبل أي استخدام حقيقي.",
+vNone:"حمّل بياناتك أو العيّنة التجريبية لبدء التدقيق الحقيقي.",
+mMetric:"المقياس",mValue:"القيمة",mVerdict:"الحكم",mMeaning:"ماذا يعني",
+fDP:"فرق التكافؤ الديموغرافي",fDPR:"نسبة التكافؤ الديموغرافي",fDI:"الأثر المتباين (قاعدة 80٪)",fEO:"فرق تكافؤ الفرص (TPR)",
+fEOd:"فرق الاحتمالات المتساوية (TPR+FPR)",fPP:"فرق التكافؤ التنبؤي (Precision)",fFNR:"فرق معدل الرفض الخاطئ (FNR)",fAccG:"فرق الدقة بين المجموعات",
+meanDP:"أكبر فرق في معدل القبول بين مجموعتين",meanDPR:"أدنى معدل قبول ÷ أعلى معدل قبول",meanDI:"نفس النسبة بحكم قاعدة EEOC: أقل من 0.80 = أثر متباين",
+meanEO:"فرق قبول المستحقين فعلياً بين المجموعات",meanEOd:"أكبر فرق في TPR أو FPR",meanPP:"فرق صدق القبول بين المجموعات",
+meanFNR:"فرق رفض المستحقين خطأً",meanAccG:"أكبر فرق دقة بين مجموعتين",
+pass:"ناجح",watch:"مراقبة",fail:"فاشل",na:"غير متاح",
+gGroup:"المجموعة",gN:"العدد",gBase:"المعدل الأساسي",gSel:"معدل الاختيار",gTpr:"TPR",gFpr:"FPR",gFnr:"FNR",gPrec:"Precision",gAcc:"الدقة",gF1:"F1",gEce:"ECE",
+mitGroup:"المجموعة",mitThr:"العتبة المساوية للاختيار",mitSel:"معدل اختيارها بعدها",mitWeights:"أوزان إعادة الترجيح (موجب/سالب)",
+rowsParsed:"صفاً صالحاً للتدقيق",rowsSkipped:"صفاً تُرك لنقص/فساد القيم",sampleLoaded:"حُمّلت عيّنة اصطناعية موسومة للتجربة فقط — استبدلها ببياناتك الحقيقية للتدقيق الفعلي",
+needData:"لا توجد بيانات صالحة بعد: الصق CSV أو حمّل العيّنة.",needCols:"اختر أعمدة النتيجة والدرجة والمجموعة أولاً.",
+boot:"فترة ثقة Bootstrap (400 إعادة معاينة ببذرة ثابتة) لفجوة التكافؤ الديموغرافي",sweepBest:"أفضل عتبة توازن: دقة",sweepAt:"عند عتبة",sweepGap:"بفجوة تكافؤ",
+sweepNone:"مسح العتبة يحتاج درجات متنوعة (أكثر من قيمتين مختلفتين) ومجموعتين على الأقل.",
+mitBinary:"العتبات الخاصة بالمجموعات ومسح العتبة يحتاجان درجات متنوعة (أكثر من قيمتين مختلفتين)؛ بياناتك فيها قيمتان أو أقل، فعُرضت أوزان إعادة الترجيح فقط.",demoBadge:"⚠️ بيانات تجريبية اصطناعية — ليست بياناتك",vNA:"لا يمكن تقييم العدالة: تحتاج مجموعتين على الأقل للمقارنة.",smallN:"تنبيه: مجموعات صغيرة (n<30) نتائجها غير مستقرة إحصائياً",noPos:"تنبيه: لم تُوجد أي نتيجة إيجابية بقيمة",unclosed:"تنبيه: علامة اقتباس غير مغلقة في CSV",missing:"(مفقود)",noneThr:">1 (لا قبول)",expNone:"لا توجد نتائج للتصدير بعد — حمّل بيانات أولاً",
+mitDone:"بعد العتبات المساوية تصبح فجوة التكافؤ",mitAcc:"والدقة الكلية",exported:"صُدّر التقرير",auditDone:"اكتمل التدقيق",
+inter:"تقاطعي",overall:"الكل"},
+en:{title:"AI Fairness & Bias Audit Lab",subtitle:"A real bias audit on your own data — audit data stays local in your browser and is never uploaded (only general Sabouna questions go to the Sabouna service)",
+credit:"Programmer Mortada / المبرمج مرتضى",dash:"Dashboard — live fairness indicators",dashHint:"Every indicator is computed from your current data and chosen threshold, updating instantly with any change.",
+chSel:"Selection (acceptance) rate per group",chTpr:"TPR and FPR per group",chSweep:"Threshold sweep: accuracy vs demographic-parity gap",
+dataT:"Audit data",dataHint:"Paste or upload a CSV with: the true outcome, the model score (0–1) or prediction, and a sensitive-group column (e.g. gender/age/region). An optional second group enables intersectional analysis.",
+sample:"Load labeled demo sample",upload:"Upload CSV file",clear:"Clear",colActual:"True outcome column",colScore:"Score / prediction column",
+colGroup:"Sensitive group column",colGroup2:"Second group (optional)",posVal:"Positive outcome value",threshold:"Decision threshold",audit:"Run audit",
+fairT:"Official fairness metrics",fairHint:"Reference bands: gap ≤ 0.05 good, ≤ 0.10 monitor, above that bias needs treatment. The 80% disparate-impact rule comes from US EEOC guidelines.",
+groupT:"Model performance per group",groupNote:"TPR = share of truly-qualified people accepted. FPR = share of unqualified accepted by mistake. ECE measures how honest scores are as probabilities (lower is better).",
+mitT:"Bias mitigation — computed what-if scenarios",mitHint:"Real computations on your data: a per-group threshold equalizing selection rate, and Kamiran–Calders reweighing weights for fair training. Caution: group-specific thresholds may be legally restricted in some countries — consult a specialist before applying.",
+expJson:"Export JSON report",expCsv:"Export group table CSV",logT:"Event log",footCredit:"Built by Programmer Mortada / المبرمج مرتضى — real daily projects",
+contact:"Contact",sabName:"Sabouna AI — project assistant",send:"Send",none:"(none)",
+kRows:"Rows audited",kGroups:"Groups",kAcc:"Overall accuracy",kAuc:"AUC",kParity:"Demographic-parity gap",kDI:"Disparate-impact ratio (80%)",
+kEO:"Equal-opportunity gap (TPR)",kEce:"Calibration error (ECE)",
+vGood:"The model is within reference fairness limits on this data.",vWarn:"There is a disparity worth monitoring and investigating before deployment.",vBad:"Clear bias between groups — mitigate before any real use.",
+vNone:"Load your data or the demo sample to start a real audit.",
+mMetric:"Metric",mValue:"Value",mVerdict:"Verdict",mMeaning:"What it means",
+fDP:"Demographic parity difference",fDPR:"Demographic parity ratio",fDI:"Disparate impact (80% rule)",fEO:"Equal opportunity difference (TPR)",
+fEOd:"Equalized odds difference (TPR+FPR)",fPP:"Predictive parity difference (Precision)",fFNR:"False-negative-rate difference",fAccG:"Accuracy difference across groups",
+meanDP:"Largest acceptance-rate gap between two groups",meanDPR:"Lowest acceptance rate ÷ highest",meanDI:"Same ratio under the EEOC rule: below 0.80 = disparate impact",
+meanEO:"Gap in accepting truly-qualified people",meanEOd:"Largest gap in TPR or FPR",meanPP:"Gap in how truthful an acceptance is",
+meanFNR:"Gap in wrongly rejecting qualified people",meanAccG:"Largest accuracy gap between two groups",
+pass:"Pass",watch:"Monitor",fail:"Fail",na:"N/A",
+gGroup:"Group",gN:"n",gBase:"Base rate",gSel:"Selection rate",gTpr:"TPR",gFpr:"FPR",gFnr:"FNR",gPrec:"Precision",gAcc:"Accuracy",gF1:"F1",gEce:"ECE",
+mitGroup:"Group",mitThr:"Equalizing threshold",mitSel:"Its selection rate after",mitWeights:"Reweighing weights (pos/neg)",
+rowsParsed:"valid rows for audit",rowsSkipped:"rows skipped for missing/invalid values",sampleLoaded:"Labeled synthetic sample loaded for trying only — replace it with your real data for a real audit",
+needData:"No valid data yet: paste a CSV or load the sample.",needCols:"Choose the outcome, score and group columns first.",
+boot:"Bootstrap confidence interval (400 seeded resamples) for the demographic-parity gap",sweepBest:"Best balance threshold: accuracy",sweepAt:"at threshold",sweepGap:"with parity gap",
+sweepNone:"The threshold sweep needs varied scores (more than two distinct values) and at least two groups.",
+mitBinary:"Per-group thresholds and the sweep need varied scores (more than two distinct values); your data has two or fewer, so only reweighing weights are shown.",demoBadge:"⚠️ Synthetic demo data — not your data",vNA:"Fairness cannot be assessed: at least two groups are needed to compare.",smallN:"Warning: small groups (n<30) give statistically unstable results",noPos:"Warning: no positive outcome found with value",unclosed:"Warning: unclosed quote in the CSV",missing:"(missing)",noneThr:">1 (accept none)",expNone:"No results to export yet — load data first",
+mitDone:"After equalizing thresholds the parity gap becomes",mitAcc:"and overall accuracy",exported:"Report exported",auditDone:"Audit complete",
+inter:"intersectional",overall:"All"}};
+let lang="ar";const t=k=>I18N[lang][k]||k;
+const fmt=(x,d=3)=>(x==null||!isFinite(x))?"—":Number(x).toFixed(d);
+const pct=x=>(x==null||!isFinite(x))?"—":(x*100).toFixed(1)+"%";
+function log(msg){const el=document.createElement("div");const tm=new Date().toLocaleTimeString(lang==="ar"?"ar-EG":"en-GB");
+ el.innerHTML="<time>"+tm+"</time>";el.appendChild(document.createTextNode(msg));$("log").prepend(el);}
+/* ---------- CSV parsing (quoted fields supported) ---------- */
+function parseCSV(text){
+ text=text.replace(/^\uFEFF/,"");
+ const firstLine=text.split(/\r?\n/)[0]||"";
+ let delim=",",best=-1;
+ for(const d of [",",";","\t"]){let c=0,q=false;
+  for(const ch of firstLine){if(ch==='"')q=!q;else if(!q&&ch===d)c++;}
+  if(c>best){best=c;delim=d;}}
+ const rows=[];let row=[],cell="",q=false;
+ for(let i=0;i<text.length;i++){const c=text[i];
+  if(q){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++;}else q=false;}else cell+=c;}
+  else if(c==='"')q=true;
+  else if(c===delim){row.push(cell);cell="";}
+  else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);cell="";if(row.some(v=>v.trim()!==""))rows.push(row);row=[];}
+  else cell+=c;}
+ row.push(cell);if(row.some(v=>v.trim()!==""))rows.push(row);
+ if(rows.length<2)return{headers:[],data:[],unclosed:q,delim};
+ const seen={};const headers=rows[0].map(h=>{h=h.trim()||"col";
+  seen[h]=(seen[h]||0)+1;return seen[h]>1?h+" ("+seen[h]+")":h;});
+ return{headers,unclosed:q,delim,
+  data:rows.slice(1).map(r=>{const o={};headers.forEach((h,i)=>o[h]=(r[i]??"").trim());return o;})};
+}
+let RAW={headers:[],data:[]}, RESULT=null, IS_SAMPLE=false;
+function fillSelects(){
+ const guess=(keys,fb)=>{const h=RAW.headers.find(x=>keys.some(k=>x.toLowerCase().includes(k)));return h||fb;};
+ const mk=(id,allowNone)=>{const s=$(id);const cur=s.value;s.innerHTML="";
+  if(allowNone){const o=document.createElement("option");o.value="";o.textContent=t("none");s.appendChild(o);}
+  RAW.headers.forEach(h=>{const o=document.createElement("option");o.value=h;o.textContent=h;s.appendChild(o);});
+  if([...s.options].some(o=>o.value===cur))s.value=cur;};
+ mk("colActual");mk("colScore");mk("colGroup");mk("colGroup2",true);
+ if(RAW.headers.length){
+  if(!$("colActual").value||!RAW.headers.includes($("colActual").value))$("colActual").value=guess(["actual","label","outcome","true","y_","target"],RAW.headers[0]);
+  if(!$("colScore").value||!RAW.headers.includes($("colScore").value))$("colScore").value=guess(["score","prob","pred","prediction"],RAW.headers[1]||RAW.headers[0]);
+  if(!$("colGroup").value||!RAW.headers.includes($("colGroup").value))$("colGroup").value=guess(["group","gender","sex","age","region","race","ethnic"],RAW.headers[2]||RAW.headers[0]);
+  /* second group stays OFF unless the user picks it (intersectional is opt-in) */
+  if($("colGroup2").value===$("colGroup").value)$("colGroup2").value="";
+ }
+}
+function buildRows(){
+ const ca=$("colActual").value,cs=$("colScore").value,cg=$("colGroup").value;
+ let cg2=$("colGroup2").value; if(cg2===cg||cg2===ca||cg2===cs)cg2="";
+ const pos=$("posVal").value.trim().toLowerCase();
+ if(!ca||!cs||!cg)return{rows:[],skipped:0,warn:""};
+ const isPos=v=>v.toLowerCase()===pos||(pos==="1"&&["true","yes","y","positive"].includes(v.toLowerCase()));
+ const distinct=[...new Set(RAW.data.map(r=>(r[ca]??"").trim()).filter(v=>v!==""))];
+ let negVal=null;
+ const others=distinct.filter(v=>!isPos(v));
+ if(others.length===1)negVal=others[0].toLowerCase();
+ else if(others.length>1){const freq={};
+  RAW.data.forEach(r=>{const v=(r[ca]??"").trim();if(v&&!isPos(v))freq[v]=(freq[v]||0)+1;});
+  negVal=Object.entries(freq).sort((a,b)=>b[1]-a[1])[0][0].toLowerCase();}
+ const posFound=distinct.some(isPos);
+ const rows=[];let skipped=0;
+ for(const r of RAW.data){
+  const aRaw=(r[ca]??"").trim(),g=(r[cg]??"").trim();
+  let sRaw=(r[cs]??"").trim();
+  if(aRaw===""||sRaw===""||g===""){skipped++;continue;}
+  let y;
+  if(isPos(aRaw))y=1;
+  else if(negVal!==null&&aRaw.toLowerCase()===negVal)y=0;
+  else{skipped++;continue;}
+  if(RAW.delim===";")sRaw=sRaw.replace(",",".");
+  let score=null;
+  if(/^-?\d+(\.\d+)?%?$/.test(sRaw))score=parseFloat(sRaw);
+  else{const low=sRaw.toLowerCase();
+   if(low===pos||["true","yes","y","positive"].includes(low))score=1;
+   else if(["0","false","no","n","negative"].includes(low))score=0;
+   else{skipped++;continue;}}
+  if(score>1&&score<=100)score/=100;
+  if(score<0||score>1){skipped++;continue;}
+  const g2=cg2?(r[cg2]??"").trim():"";
+  rows.push({y,score,g:cg2?g+" \u00d7 "+(g2||t("missing")):g,base:g});
+ }
+ let warn="";
+ if(!posFound)warn=t("noPos")+' "'+$("posVal").value.trim()+'"';
+ if(RAW.unclosed)warn+=(warn?" · ":"")+t("unclosed");
+ return{rows,skipped,warn};
+}
+/* ---------- metrics ---------- */
+function conf(rows,thr,skipEce){let tp=0,fp=0,tn=0,fn=0;
+ for(const r of rows){const p=r.score>=thr?1:0;
+  if(p&&r.y)tp++;else if(p)fp++;else if(r.y)fn++;else tn++;}
+ const n=rows.length,div=(a,b)=>b?a/b:null;
+ return{n,tp,fp,tn,fn,base:div(tp+fn,n),sel:div(tp+fp,n),tpr:div(tp,tp+fn),fpr:div(fp,fp+tn),
+  fnr:div(fn,tp+fn),prec:div(tp,tp+fp),acc:div(tp+tn,n),
+  f1:div(2*tp,2*tp+fp+fn),ece:skipEce?null:ece(rows)};}
+function ece(rows){if(!rows.length)return null;let e=0;const B=10;
+ for(let b=0;b<B;b++){const bin=rows.filter(r=>r.score>=b/B&&(b===B-1?r.score<=1:r.score<(b+1)/B));
+  if(!bin.length)continue;const ms=bin.reduce((s,r)=>s+r.score,0)/bin.length;
+  const my=bin.reduce((s,r)=>s+r.y,0)/bin.length;e+=bin.length/rows.length*Math.abs(ms-my);}
+ return e;}
+function auc(rows){const pos=rows.filter(r=>r.y),neg=rows.filter(r=>!r.y);
+ if(!pos.length||!neg.length)return null;
+ const sorted=[...rows].sort((a,b)=>a.score-b.score);let rank=0;const ranks=new Map();
+ for(let i=0;i<sorted.length;){let j=i;while(j<sorted.length&&sorted[j].score===sorted[i].score)j++;
+  const avg=(i+1+j)/2;for(let k=i;k<j;k++)ranks.set(sorted[k],avg);i=j;}
+ rank=pos.reduce((s,r)=>s+ranks.get(r),0);
+ return (rank-pos.length*(pos.length+1)/2)/(pos.length*neg.length);}
+const spread=vals=>{const v=vals.filter(x=>x!=null&&isFinite(x));return v.length<2?null:Math.max(...v)-Math.min(...v);};
+const spreadStrict=vals=>(vals.length<2||vals.some(x=>x==null||!isFinite(x)))?null:Math.max(...vals)-Math.min(...vals);
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let x=Math.imul(a^a>>>15,1|a);
+ x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296;};}
+function bootstrapParity(rows,thr){const groups=[...new Set(rows.map(r=>r.g))];
+ if(groups.length<2||rows.length<20)return null;
+ const stats=groups.map(g=>{const gr=rows.filter(r=>r.g===g);
+  return{n:gr.length,p:gr.filter(r=>r.score>=thr).length/gr.length};});
+ const rnd=mulberry32(20261220);const gaps=[];
+ const binom=(n,p)=>{if(p<=0)return 0;if(p>=1)return n;
+  if(n>300){let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();
+   const z=Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);
+   return Math.max(0,Math.min(n,Math.round(n*p+z*Math.sqrt(n*p*(1-p)))));}
+  let k=0;for(let i=0;i<n;i++)if(rnd()<p)k++;return k;};
+ for(let b=0;b<400;b++){const sels=stats.map(st=>binom(st.n,st.p)/st.n);
+  gaps.push(Math.max(...sels)-Math.min(...sels));}
+ gaps.sort((a,b)=>a-b);
+ return{lo:gaps[(gaps.length*0.025)|0],hi:gaps[Math.min(gaps.length-1,(gaps.length*0.975)|0)]};}
+function audit(quiet){
+ const thr=parseFloat($("thr").value);$("thrVal").textContent=thr.toFixed(2);
+ const{rows,skipped,warn}=buildRows();
+ if(!rows.length){RESULT=null;render();$("dataNote").textContent=RAW.data.length?t("needCols"):t("needData");return;}
+ const names=[...new Set(rows.map(r=>r.g))].sort();
+ const perGroup=names.map(g=>({name:g,...conf(rows.filter(r=>r.g===g),thr)}));
+ const overall=conf(rows,thr);overall.auc=auc(rows);
+ const selVals=perGroup.map(g=>g.sel).filter(v=>v!=null);
+ const dpDiff=spread(selVals);
+ const dpRatio=selVals.length>=2&&Math.max(...selVals)>0?Math.min(...selVals)/Math.max(...selVals):null;
+ const tprSp=spreadStrict(perGroup.map(g=>g.tpr)),fprSp=spreadStrict(perGroup.map(g=>g.fpr));
+ const fair={dpDiff,dpRatio,eoDiff:tprSp,
+  eodDiff:(tprSp==null||fprSp==null)?null:Math.max(tprSp,fprSp),
+  ppDiff:spreadStrict(perGroup.map(g=>g.prec)),fnrDiff:spreadStrict(perGroup.map(g=>g.fnr)),
+  accDiff:spreadStrict(perGroup.map(g=>g.acc))};
+ const distinctScores=new Set(rows.map(r=>r.score)).size;
+ const sweep=[];
+ if(distinctScores>2&&names.length>=2){for(let x=0.05;x<=0.951;x+=0.05){const th=Math.round(x*100)/100;
+   const sels=names.map(g=>{const gr=rows.filter(r=>r.g===g);
+    return gr.filter(r=>r.score>=th).length/gr.length;});
+   sweep.push({th,acc:conf(rows,th,true).acc,gap:spread(sels)??0});}}
+ /* mitigation: per-group equalizing thresholds + reweighing */
+ const target=overall.sel;const mit=names.map(g=>{
+  const gr=rows.filter(r=>r.g===g);const sorted=[...gr].sort((a,b)=>b.score-a.score);
+  let gthr=null,selAfter=null;
+  if(distinctScores>2&&target!=null&&names.length>=2){
+   const cand=[...new Set(gr.map(r=>r.score))].sort((a,b)=>a-b);
+   cand.push(1.01);let bestD=1e9;
+   for(const c of cand){const sel=gr.filter(r=>r.score>=c).length/gr.length;
+    const d=Math.abs(sel-target);
+    if(d<bestD-1e-12){bestD=d;gthr=c;selAfter=sel;}}}
+  const pG=gr.length/rows.length;
+  const wPos=gr.filter(r=>r.y).length? (pG*(rows.filter(r=>r.y).length/rows.length))/(gr.filter(r=>r.y).length/rows.length):null;
+  const wNeg=gr.filter(r=>!r.y).length? (pG*(rows.filter(r=>!r.y).length/rows.length))/(gr.filter(r=>!r.y).length/rows.length):null;
+  return{name:g,gthr,selAfter,wPos,wNeg};});
+ let mitSummary=null;
+ if(distinctScores>2&&names.length>=2){let correct=0;const sels=[];
+  for(const m of mit){const gr=rows.filter(r=>r.g===m.name);
+   correct+=gr.filter(r=>(r.score>=m.gthr?1:0)===r.y).length;sels.push(m.selAfter);}
+  mitSummary={gap:spread(sels),acc:correct/rows.length};}
+ RESULT={rows:rows.length,skipped,thr,perGroup,overall,fair,sweep,mit,mitSummary,
+  boot:bootstrapParity(rows,thr),distinctScores,source:IS_SAMPLE?'synthetic-sample':'user-data',warn};
+ const small=perGroup.some(g=>g.n<30);
+ $("dataNote").textContent=(IS_SAMPLE?t("demoBadge")+" · ":"")+rows.length+" "+t("rowsParsed")+
+  (skipped?" · "+skipped+" "+t("rowsSkipped"):"")+
+  ($("colGroup2").value?" · "+t("inter")+" ✓":"")+
+  (warn?" · "+warn:"")+(small&&names.length>=2?" · "+t("smallN"):"");
+ if(!quiet)log(t("auditDone")+": "+rows.length+" · "+names.length+" "+t("kGroups")+" · "+t("kParity")+" "+fmt(dpDiff));
+ render();
+}
+/* ---------- rendering ---------- */
+const COLORS=["#38e1c6","#7c6cff","#ffb648","#ff5d73","#3ddc97","#4db2ff","#ff8ad8","#c6e138"];
+function band(gap){if(gap==null)return["mut",t("na")];if(gap<=0.05)return["good",t("pass")];
+ if(gap<=0.10)return["warn",t("watch")];return["bad",t("fail")];}
+function render(){
+ const R=RESULT;
+ const db=$("demoBadge");db.textContent=t("demoBadge");
+ db.classList.toggle("on",!!(R&&IS_SAMPLE));
+ const kpi=(label,val,frac,cls)=>`<div class="kpi ${cls||""}"><div class="v">${val}</div><div class="l">${label}</div>
+  <div class="bar"><i style="width:${frac==null?0:Math.max(0,Math.min(1,frac))*100}%"></i></div></div>`;
+ if(!R){$("kpis").innerHTML=[t("kRows"),t("kGroups"),t("kAcc"),t("kAuc"),t("kParity"),t("kDI"),t("kEO"),t("kEce")]
+   .map(l=>kpi(l,"—",0)).join("");
+  $("verdict").innerHTML=`<span class="dot" style="background:var(--mut)"></span><span>${t("vNone")}</span>`;
+  $("fairTbl").innerHTML=$("groupTbl").innerHTML=$("mitTbl").innerHTML="";
+  $("bootNote").textContent=$("sweepNote").textContent=$("mitNote").textContent="";
+  drawBars($("chSel"),[],[]);drawBars($("chTpr"),[],[]);drawSweep($("chSweep"),[]);return;}
+ const f=R.fair;
+ $("kpis").innerHTML=
+  kpi(t("kRows"),R.rows,1)+kpi(t("kGroups"),R.perGroup.length,Math.min(1,R.perGroup.length/6))+
+  kpi(t("kAcc"),pct(R.overall.acc),R.overall.acc)+kpi(t("kAuc"),fmt(R.overall.auc),R.overall.auc)+
+  kpi(t("kParity"),fmt(f.dpDiff),f.dpDiff,band(f.dpDiff)[0])+
+  kpi(t("kDI"),fmt(f.dpRatio),f.dpRatio,f.dpRatio==null?"":f.dpRatio>=0.8?"good":f.dpRatio>=0.7?"warn":"bad")+
+  kpi(t("kEO"),fmt(f.eoDiff),f.eoDiff,band(f.eoDiff)[0])+
+  kpi(t("kEce"),fmt(R.overall.ece),R.overall.ece,band(R.overall.ece)[0]);
+ const gaps=[f.dpDiff,f.eoDiff,f.eodDiff,f.ppDiff,f.fnrDiff,f.accDiff].filter(x=>x!=null);
+ const worst=gaps.length?Math.max(...gaps,(f.dpRatio!=null&&f.dpRatio<0.8)?0.11:0):null;
+ const vCls=worst==null?"warn":worst<=0.05?"good":worst<=0.10?"warn":"bad";
+ const vTxt=worst==null?t("vNA"):worst<=0.05?t("vGood"):worst<=0.10?t("vWarn"):t("vBad");
+ $("verdict").innerHTML=`<span class="dot" style="background:var(--${vCls==="good"?"good":vCls==="warn"?"warn":"bad"})"></span><span>${vTxt}</span>`;
+ const rowsF=[[t("fDP"),f.dpDiff,band(f.dpDiff),t("meanDP")],[t("fDPR"),f.dpRatio,
+   f.dpRatio==null?["mut",t("na")]:f.dpRatio>=0.9?["good",t("pass")]:f.dpRatio>=0.8?["warn",t("watch")]:["bad",t("fail")],t("meanDPR")],
+  [t("fDI"),f.dpRatio,f.dpRatio==null?["mut",t("na")]:f.dpRatio>=0.8?["good",t("pass")]:["bad",t("fail")],t("meanDI")],
+  [t("fEO"),f.eoDiff,band(f.eoDiff),t("meanEO")],[t("fEOd"),f.eodDiff,band(f.eodDiff),t("meanEOd")],
+  [t("fPP"),f.ppDiff,band(f.ppDiff),t("meanPP")],[t("fFNR"),f.fnrDiff,band(f.fnrDiff),t("meanFNR")],
+  [t("fAccG"),f.accDiff,band(f.accDiff),t("meanAccG")]];
+ $("fairTbl").innerHTML=`<tr><th scope="col">${t("mMetric")}</th><th scope="col">${t("mValue")}</th><th scope="col">${t("mVerdict")}</th><th scope="col">${t("mMeaning")}</th></tr>`+
+  rowsF.map(r=>`<tr><th scope="row" style="text-align:start;color:var(--txt)">${r[0]}</th><td>${fmt(r[1])}</td><td><span class="pill ${r[2][0]}">${r[2][1]}</span></td><td style="white-space:normal;text-align:start;color:var(--mut)">${r[3]}</td></tr>`).join("");
+ $("bootNote").innerHTML=R.boot?`<b>${t("boot")}:</b> [${fmt(R.boot.lo)} , ${fmt(R.boot.hi)}]`:"";
+ const gh=[t("gGroup"),t("gN"),t("gBase"),t("gSel"),t("gTpr"),t("gFpr"),t("gFnr"),t("gPrec"),t("gAcc"),t("gF1"),t("gEce")];
+ const grow=g=>`<tr><td>${esc(g.name)}</td><td>${g.n}</td><td>${pct(g.base)}</td><td>${pct(g.sel)}</td><td>${pct(g.tpr)}</td><td>${pct(g.fpr)}</td><td>${pct(g.fnr)}</td><td>${pct(g.prec)}</td><td>${pct(g.acc)}</td><td>${fmt(g.f1)}</td><td>${fmt(g.ece)}</td></tr>`;
+ $("groupTbl").innerHTML=`<tr>${gh.map(h=>`<th scope="col">${h}</th>`).join("")}</tr>`+
+  R.perGroup.map(grow).join("")+grow({name:t("overall"),...R.overall});
+ $("mitTbl").innerHTML=`<tr><th scope="col">${t("mitGroup")}</th><th scope="col">${t("mitThr")}</th><th scope="col">${t("mitSel")}</th><th scope="col">${t("mitWeights")}</th></tr>`+
+  R.mit.map(m=>`<tr><td>${esc(m.name)}</td><td>${m.gthr==null?"—":m.gthr>1?t("noneThr"):fmt(m.gthr,4)}</td><td>${pct(m.selAfter)}</td><td>${fmt(m.wPos,2)} / ${fmt(m.wNeg,2)}</td></tr>`).join("");
+ $("mitNote").textContent=R.mitSummary?
+  `${t("mitDone")} ${fmt(R.mitSummary.gap)} ${t("mitAcc")} ${pct(R.mitSummary.acc)} (Δ ${pct(R.mitSummary.acc-R.overall.acc)}).`:t("mitBinary");
+ drawBars($("chSel"),R.perGroup.map(g=>g.name),[{vals:R.perGroup.map(g=>g.sel),color:null}]);
+ drawBars($("chTpr"),R.perGroup.map(g=>g.name),
+  [{vals:R.perGroup.map(g=>g.tpr),color:"#38e1c6",label:"TPR"},{vals:R.perGroup.map(g=>g.fpr),color:"#ff5d73",label:"FPR"}]);
+ drawSweep($("chSweep"),R.sweep);
+ if(R.sweep.length){const best=[...R.sweep].sort((a,b)=>(b.acc-b.gap)-(a.acc-a.gap))[0];
+  $("sweepNote").innerHTML=`<b>${t("sweepBest")}</b> ${pct(best.acc)} ${t("sweepAt")} ${best.th.toFixed(2)} ${t("sweepGap")} ${fmt(best.gap)}.`;}
+ else $("sweepNote").textContent=t("sweepNone");
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function setupCanvas(cv){const dpr=window.devicePixelRatio||1;const w=cv.clientWidth||600,h=250;
+ cv.width=w*dpr;cv.height=h*dpr;const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.clearRect(0,0,w,h);return{ctx,w,h};}
+const REDUCED=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function drawBars(cv,labels,series){
+ cancelAnimationFrame(cv._anim);
+ const{ctx,w,h}=setupCanvas(cv);if(!labels.length)return;
+ const pad=34,bw=(w-pad*2)/labels.length;let prog=REDUCED?1:0;
+ const step=()=>{prog=Math.min(1,prog+0.045);ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle="rgba(255,255,255,.12)";ctx.fillStyle="#9fb0d8";ctx.font="11px sans-serif";ctx.textAlign="center";
+  for(let i=0;i<=4;i++){const y=h-28-(h-56)*i/4;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(w-pad,y);ctx.stroke();
+   ctx.fillText((i*25)+"%",pad-16,y+4);}
+  labels.forEach((lb,i)=>{const cx=pad+bw*i+bw/2;const sw=Math.min(34,bw/(series.length+0.6));
+   series.forEach((s,j)=>{const v=s.vals[i];const x=cx-(series.length*sw)/2+j*sw;
+    if(v==null){if(prog>=1){ctx.fillStyle="#9fb0d8";ctx.fillText("—",x+(sw-4)/2,h-34);}return;}
+    const bh=(h-56)*v*prog;
+    ctx.fillStyle=s.color||COLORS[i%COLORS.length];
+    const bw2=Math.max(2,sw-4);
+    if(ctx.roundRect){ctx.beginPath();ctx.roundRect(x,h-28-bh,bw2,bh,[5,5,0,0]);ctx.fill();}
+    else ctx.fillRect(x,h-28-bh,bw2,bh);
+    if(prog>=1&&bw>34){ctx.fillStyle="#eef2ff";ctx.fillText(pct(v),x+bw2/2,h-34-bh);}});
+   ctx.fillStyle="#9fb0d8";
+   let name=String(lb);const maxCh=Math.max(3,Math.floor(bw/6.5));
+   if(name.length>maxCh)name=name.slice(0,maxCh-1)+"…";
+   ctx.fillText(name,cx,h-10);});
+  if(series[0]&&series[0].label){series.forEach((s,j)=>{ctx.fillStyle=s.color;
+   ctx.fillRect(pad+j*70,6,12,12);ctx.fillStyle="#eef2ff";ctx.textAlign="start";
+   ctx.fillText(s.label,pad+j*70+16,16);ctx.textAlign="center";});}
+  if(prog<1)cv._anim=requestAnimationFrame(step);};
+ step();
+}
+function drawSweep(cv,sweep){
+ cancelAnimationFrame(cv._anim);
+ const{ctx,w,h}=setupCanvas(cv);if(!sweep.length)return;const pad=38;let prog=REDUCED?1:0;
+ const X=th=>pad+(w-pad*2)*(th-0.05)/0.9, Y=v=>h-28-(h-56)*Math.max(0,Math.min(1,v));
+ const step=()=>{prog=Math.min(1,prog+0.05);ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle="rgba(255,255,255,.12)";ctx.fillStyle="#9fb0d8";ctx.font="11px sans-serif";ctx.textAlign="center";
+  for(let i=0;i<=4;i++){const y=Y(i/4);ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(w-pad,y);ctx.stroke();
+   ctx.fillText((i*25)+"%",pad-17,y+4);}
+  const line=(key,color)=>{ctx.strokeStyle=color;ctx.lineWidth=2.6;ctx.beginPath();
+   const n=Math.max(2,Math.ceil(sweep.length*prog));
+   sweep.slice(0,n).forEach((p,i)=>i?ctx.lineTo(X(p.th),Y(p[key])):ctx.moveTo(X(p.th),Y(p[key])));
+   ctx.stroke();ctx.lineWidth=1;};
+  line("acc","#38e1c6");line("gap","#ff5d73");
+  const cur=parseFloat($("thr").value);
+  ctx.strokeStyle="rgba(255,182,72,.85)";ctx.setLineDash([5,5]);ctx.beginPath();
+  ctx.moveTo(X(Math.max(0.05,Math.min(0.95,cur))),14);ctx.lineTo(X(Math.max(0.05,Math.min(0.95,cur))),h-28);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle="#38e1c6";ctx.fillRect(pad,4,12,12);ctx.fillStyle="#eef2ff";ctx.textAlign="start";
+  ctx.fillText(lang==="ar"?"الدقة":"Accuracy",pad+16,14);
+  ctx.fillStyle="#ff5d73";ctx.fillRect(pad+110,4,12,12);ctx.fillStyle="#eef2ff";
+  ctx.fillText(lang==="ar"?"فجوة التكافؤ":"Parity gap",pad+126,14);
+  ctx.fillStyle="#9fb0d8";ctx.textAlign="center";
+  [0.1,0.3,0.5,0.7,0.9].forEach(th=>ctx.fillText(th.toFixed(1),X(th),h-10));
+  if(prog<1)cv._anim=requestAnimationFrame(step);};
+ step();
+}
+/* ---------- sample (labeled synthetic) ---------- */
+function loadSample(){
+ const rnd=mulberry32(42);const lines=["actual,score,group,age_band"];
+ const groups=[{g:"A",base:0.46,shift:0.10},{g:"B",base:0.38,shift:-0.09},{g:"C",base:0.42,shift:0.0}];
+ for(const{ g,base,shift}of groups)for(let i=0;i<220;i++){
+  const young=rnd()<0.5;const y=rnd()<base+(young?0.04:-0.04)?1:0;
+  let score=(y?0.62:0.34)+shift+(young?0.03:-0.02)+(rnd()-0.5)*0.44;
+  score=Math.max(0.01,Math.min(0.99,score));
+  lines.push(`${y},${score.toFixed(3)},${g},${young?"young":"old"}`);}
+ IS_SAMPLE=true;$("csvIn").value=lines.join("\n");onDataChange();log(t("sampleLoaded"));
+}
+function onDataChange(){RAW=parseCSV($("csvIn").value);fillSelects();audit();}
+function download(name,content,type){const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);log(t("exported")+": "+name);}
+/* ---------- events ---------- */
+$("btnSample").onclick=loadSample;
+$("btnClear").onclick=()=>{IS_SAMPLE=false;$("csvIn").value="";onDataChange();};
+$("btnAudit").onclick=()=>audit();
+$("csvIn").addEventListener("input",()=>{IS_SAMPLE=false;clearTimeout(window._dt);window._dt=setTimeout(onDataChange,450);});
+["colActual","colScore","colGroup","colGroup2"].forEach(id=>$(id).addEventListener("change",()=>audit()));
+$("posVal").addEventListener("input",()=>{clearTimeout(window._pt);window._pt=setTimeout(()=>audit(true),350);});
+$("thr").addEventListener("input",()=>audit(true));
+$("fileIn").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;
+ f.text().then(txt=>{IS_SAMPLE=false;$("csvIn").value=txt;onDataChange();log(f.name);});
+ e.target.value="";});
+$("btnJson").onclick=()=>{onDataChange();if(!RESULT){log(t("expNone"));return;}
+ download("fairness-audit-report.json",JSON.stringify({tool:"AI Fairness & Bias Audit Lab",
+  author:"Programmer Mortada / المبرمج مرتضى",generated:new Date().toISOString(),
+  source:RESULT.source,threshold:RESULT.thr,rows:RESULT.rows,skipped:RESULT.skipped,
+  columns:{actual:$("colActual").value,score:$("colScore").value,group:$("colGroup").value,
+   group2:$("colGroup2").value||null,positiveValue:$("posVal").value},
+  overall:RESULT.overall,fairness:RESULT.fair,perGroup:RESULT.perGroup,
+  mitigation:RESULT.mit,mitigationSummary:RESULT.mitSummary,
+  bootstrapParityCI:RESULT.boot,thresholdSweep:RESULT.sweep},null,2),"application/json");};
+$("btnCsv").onclick=()=>{onDataChange();if(!RESULT){log(t("expNone"));return;}
+ const head="group,n,base_rate,selection_rate,tpr,fpr,fnr,precision,accuracy,f1,ece";
+ const line=g=>{let name=String(g.name);
+  if(/^[=+\-@\t\r]/.test(name))name="'"+name;
+  return [`"${name.replace(/"/g,'""')}"`,g.n,g.base,g.sel,g.tpr,g.fpr,g.fnr,g.prec,g.acc,g.f1,g.ece]
+  .map((v,i)=>v==null?"":i===1?String(v):typeof v==="number"?v.toFixed(4):v).join(",");};
+ download("fairness-groups.csv","\uFEFF"+head+"\n"+RESULT.perGroup.map(line).join("\n")+"\n"+line({name:"ALL",...RESULT.overall})+"\n","text/csv;charset=utf-8");};
+window.addEventListener("resize",()=>{clearTimeout(window._rt);window._rt=setTimeout(render,200);});
+/* ---------- language ---------- */
+function applyLang(){
+ document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));
+ $("langBtn").textContent=lang==="ar"?"English":"العربية";
+ $("sabIn").placeholder=lang==="ar"?"اسأل صابونة عن المشروع أو بياناتك…":"Ask Sabouna about the project or your data…";
+ fillSelects();audit(true);sabChips();
+}
+$("langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";applyLang();};
+/* ---------- Sabouna AI assistant ---------- */
+const sabHistory=[];
+function sabMsg(text,who){const d=document.createElement("div");d.className="msg "+who;
+ d.textContent=text;$("sabMsgs").appendChild(d);$("sabMsgs").scrollTop=1e9;return d;}
+function sabChips(){const qs=lang==="ar"?
+ ["ما هذا المشروع؟","هل نموذجي متحيّز؟","اشرح مقاييس العدالة","كيف أعالج التحيّز؟","كيف أستخدمه ببياناتي؟"]:
+ ["What is this project?","Is my model biased?","Explain the fairness metrics","How do I fix bias?","How do I use my own data?"];
+ $("sabChips").innerHTML="";qs.forEach(q=>{const b=document.createElement("button");
+  b.className="chip";b.type="button";b.textContent=q;b.onclick=()=>sabAsk(q);$("sabChips").appendChild(b);});}
+function localAnswer(q){
+ const s=q.toLowerCase();const R=RESULT;const ar=lang==="ar";
+ const has=(...ws)=>ws.some(w=>s.includes(w));
+ if(has("من صنع","من طوّر","من طور","who made","who built","who developed"))
+  return ar?"صنعني وطوّر هذا المشروع المبرمج مرتضى / Programmer Mortada 🔴":"This project was built by Programmer Mortada / المبرمج مرتضى 🔴";
+ if(has("أعالج","عالج التحي","fix bias","mitigat","how do i fix","إصلاح التحي","معالجة التحي"))
+  return ar?"ثلاث طرق عملية يعرضها قسم المعالجة بأرقام بياناتك: 1) عتبة مساوية لكل مجموعة (تحقق التكافؤ فوراً لكن قد تُقيَّد قانونياً)، 2) أوزان إعادة ترجيح Kamiran–Calders عند إعادة التدريب، 3) تحسين البيانات والخصائص للمجموعة المتضررة. جرّب أيضاً مسح العتبة في لوحة التحكم لإيجاد توازن الدقة/العدالة."+(R&&R.mitSummary?` على بياناتك الحالية تصبح فجوة التكافؤ بعد العتبات المساوية ${fmt(R.mitSummary.gap)} والدقة ${pct(R.mitSummary.acc)}.`:"")
+   :"Three practical routes, computed on your data in the mitigation section: 1) per-group equalizing thresholds (instant parity, but may be legally restricted), 2) Kamiran–Calders reweighing weights when retraining, 3) better data/features for the disadvantaged group. Also try the threshold sweep on the dashboard for an accuracy/fairness balance."+(R&&R.mitSummary?` On your current data, equalizing thresholds bring the parity gap to ${fmt(R.mitSummary.gap)} with accuracy ${pct(R.mitSummary.acc)}.`:"");
+ if(has("عتبة","threshold"))
+  return ar?"العتبة هي حد القبول: درجة ≥ العتبة = قبول. رفعها يقلل القبول وFPR لكنه يرفع رفض المستحقين؛ مسح العتبة في لوحة التحكم يرسم الدقة مقابل فجوة التكافؤ ويقترح أفضل توازن محسوب من بياناتك."+(R?` عتبتك الحالية ${R.thr.toFixed(2)}.`:"")
+   :"The threshold is the acceptance cutoff: score ≥ threshold = accepted. Raising it lowers acceptance and FPR but rejects more qualified people; the dashboard sweep plots accuracy vs parity gap and suggests the best balance computed from your data."+(R?` Your current threshold is ${R.thr.toFixed(2)}.`:"");
+ if(has("مقاييس العدالة","fairness metrics","تكافؤ","parity","قاعدة 80","80% rule","اشرح المقاييس","explain the metrics"))
+  return ar?"المقاييس باختصار:\n• التكافؤ الديموغرافي: تساوي معدل القبول بين المجموعات.\n• قاعدة 80٪: أدنى معدل قبول ÷ أعلاه؛ أقل من 0.80 يعني أثراً متبايناً (EEOC).\n• تكافؤ الفرص: تساوي TPR — قبول المستحقين فعلياً بنفس النسبة.\n• الاحتمالات المتساوية: تساوي TPR وFPR معاً.\n• ECE: صدق الدرجات كاحتمالات.\nفجوة ≤0.05 جيدة، ≤0.10 مراقبة، أكبر = معالجة."
+   :"Metrics in short:\n• Demographic parity: equal acceptance rates across groups.\n• 80% rule: lowest ÷ highest acceptance rate; below 0.80 means disparate impact (EEOC).\n• Equal opportunity: equal TPR — accepting the truly qualified at the same rate.\n• Equalized odds: equal TPR and FPR together.\n• ECE: how honest scores are as probabilities.\nGap ≤0.05 good, ≤0.10 monitor, above = mitigate.";
+ if(has("كيف أستخدم","كيف استخدم","how do i use","بياناتي","my data","csv","ارفع بيانات","upload my"))
+  return ar?"الصق أو ارفع CSV فيه أعمدة: النتيجة الحقيقية (actual)، درجة النموذج 0–1 (score)، والمجموعة الحساسة (group)، واختيارياً مجموعة ثانية للتحليل التقاطعي. اختر الأعمدة من القوائم، حرّك عتبة القرار، وستتحدث لوحة التحكم وكل الجداول فوراً. بيانات التدقيق لا تغادر جهازك."
+   :"Paste or upload a CSV with columns: true outcome (actual), model score 0–1 (score), sensitive group (group), and optionally a second group for intersectional analysis. Pick the columns, move the decision threshold, and the dashboard and tables update instantly. Your audit data never leaves your device.";
+ if(has("متحي","biased","bias","هل نموذجي","is my model","نتيجة التدقيق","audit result")){
+  if(!R)return ar?"لا توجد بيانات مدققة بعد. حمّل العيّنة التجريبية أو الصق CSV بياناتك وسأحكم من الأرقام الفعلية."
+   :"No audited data yet. Load the demo sample or paste your CSV and I will judge from the real numbers.";
+  const f=R.fair;
+  if(R.perGroup.length<2)return ar?"عندك مجموعة واحدة فقط، فلا يمكن تقييم التحيّز — العدالة تحتاج مجموعتين على الأقل للمقارنة."
+   :"You have only one group, so bias cannot be assessed — fairness needs at least two groups to compare.";
+  const worst=R.perGroup.reduce((a,g)=>(g.sel<(a?.sel??9)?g:a),null);
+  const best=R.perGroup.reduce((a,g)=>(g.sel>(a?.sel??-1)?g:a),null);
+  const diTxt=f.dpRatio==null?(ar?"(لا تُحسب لأن أعلى معدل اختيار صفر)":"(not computable: highest selection rate is zero)")
+   :f.dpRatio<0.8?(ar?"(أقل من 0.80 = أثر متباين حسب قاعدة EEOC ⚠️)":"(below 0.80 = disparate impact under the EEOC rule ⚠️)")
+   :(ar?"(فوق 0.80 ✓)":"(above 0.80 ✓)");
+  return (IS_SAMPLE?(ar?"⚠️ هذه أرقام العيّنة التجريبية الاصطناعية، ليست بياناتك. ":"⚠️ These are the synthetic demo sample numbers, not your data. "):"")+
+   (ar?`من البيانات الحالية (${R.rows} صفاً، عتبة ${R.thr.toFixed(2)}): فجوة التكافؤ الديموغرافي ${fmt(f.dpDiff)}، نسبة الأثر المتباين ${fmt(f.dpRatio)} ${diTxt}، فجوة تكافؤ الفرص ${fmt(f.eoDiff)}. أدنى معدل اختيار لمجموعة «${worst.name}» (${pct(worst.sel)}) وأعلى معدل لمجموعة «${best.name}» (${pct(best.sel)}). الدقة الكلية ${pct(R.overall.acc)} وAUC ${fmt(R.overall.auc)}.`
+   :`From the current data (${R.rows} rows, threshold ${R.thr.toFixed(2)}): demographic-parity gap ${fmt(f.dpDiff)}, disparate-impact ratio ${fmt(f.dpRatio)} ${diTxt}, equal-opportunity gap ${fmt(f.eoDiff)}. Lowest selection rate: "${worst.name}" (${pct(worst.sel)}), highest: "${best.name}" (${pct(best.sel)}). Overall accuracy ${pct(R.overall.acc)}, AUC ${fmt(R.overall.auc)}.`);}
+ if(has("ما هذا المشروع","what is this project","ما هذا","what is this","عن المشروع","about the project"))
+  return ar?"أنا صابونة AI 🔴 وهذا مختبر عدالة نماذج الذكاء الاصطناعي من المبرمج مرتضى: تدقّق تحيّز نموذجك على بياناتك الحقيقية محلياً — تكافؤ ديموغرافي، تكافؤ فرص، قاعدة 80٪، معايرة ECE، وفترات ثقة Bootstrap — ثم تقترح معالجات محسوبة."
+   :"I am Sabouna AI 🔴 and this is the AI Fairness & Bias Audit Lab by Programmer Mortada: audit your model's bias on your real data locally — demographic parity, equal opportunity, the 80% rule, ECE calibration, bootstrap CIs — plus computed mitigations.";
+ return null;
+}
+async function sabAsk(q){
+ sabMsg(q,"me");const priorHistory=sabHistory.slice(-10);sabHistory.push({role:"user",content:q});
+ const local=localAnswer(q);
+ if(local){sabMsg(local,"bot");sabHistory.push({role:"assistant",content:local});return;}
+ const typing=sabMsg(lang==="ar"?"صابونة يفكّر…":"Sabouna is thinking…","bot typing");
+ try{
+  const res=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({message:q,project:"AI Fairness & Bias Audit Lab",lang,
+    history:priorHistory}),signal:AbortSignal.timeout?AbortSignal.timeout(25000):undefined});
+  const data=await res.json().catch(()=>({}));
+  typing.remove();
+  const reply=data.reply||data.error||(lang==="ar"?
+   "خدمة صابونة العامة غير متاحة حالياً، لكن أسئلة المشروع وبياناتك أجيب عنها محلياً فوراً 🔴":
+   "Sabouna's general service is unavailable right now, but project and data questions I answer locally instantly 🔴");
+  sabMsg(reply,"bot");sabHistory.push({role:"assistant",content:reply});
+ }catch(e){typing.remove();
+  const m=lang==="ar"?"تعذّر الاتصال بخدمة صابونة العامة حالياً — أسئلة المشروع وبياناتك تعمل محلياً 🔴":
+   "Could not reach Sabouna's general service right now — project and data questions work locally 🔴";
+  sabMsg(m,"bot");sabHistory.push({role:"assistant",content:m});}
+}
+$("sabBtn").onclick=()=>{const p=$("sabPanel");p.classList.toggle("open");
+ $("sabBtn").setAttribute("aria-expanded",p.classList.contains("open"));
+ if(p.classList.contains("open"))setTimeout(()=>$("sabIn").focus(),80);
+ if(p.classList.contains("open")&&!$("sabMsgs").children.length)
+  sabMsg(lang==="ar"?"أهلاً! أنا صابونة AI 🔴 اسألني عن عدالة نموذجك أو مقاييس التحيّز أو كيف تستخدم بياناتك."
+   :"Hi! I am Sabouna AI 🔴 Ask me about your model's fairness, bias metrics, or how to use your data.","bot");};
+$("sabClose").onclick=()=>{$("sabPanel").classList.remove("open");
+ $("sabBtn").setAttribute("aria-expanded","false");$("sabBtn").focus();};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sabPanel").classList.contains("open"))
+ $("sabClose").click();});
+$("sabForm").onsubmit=e=>{e.preventDefault();const v=$("sabIn").value.trim();
+ if(!v)return;$("sabIn").value="";sabAsk(v);};
+/* eyes follow pointer/touch */
+const eyeTrack=e=>{
+ const b=$("sabBtn").getBoundingClientRect();
+ const dx=e.clientX-(b.left+b.width/2),dy=e.clientY-(b.top+b.height/2);
+ const d=Math.hypot(dx,dy)||1,move=Math.min(3.4,d/60);
+ document.querySelectorAll("#sabBtn .pupil").forEach(p=>
+  p.style.transform=`translate(${dx/d*move}px,${dy/d*move}px)`);};
+document.addEventListener("pointermove",eyeTrack);
+document.addEventListener("pointerdown",eyeTrack);
+/* ---------- init ---------- */
+applyLang();loadSample();
+</script>
+</body>
+</html>
