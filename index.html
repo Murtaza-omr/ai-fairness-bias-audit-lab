@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>مختبر عدالة نماذج الذكاء الاصطناعي وكشف التحيّز | AI Fairness &amp; Bias Audit Lab — المبرمج مرتضى / Programmer Mortada</title>
+<title>مختبر عدالة نماذج الذكاء الاصطناعي وكشف التحيّز | AI Fairness &amp; Bias Audit Lab — المطور مرتضى / Developer Mortada</title>
 <meta name="description" content="تدقيق تحيّز حقيقي لنماذج الذكاء الاصطناعي على بياناتك: تكافؤ ديموغرافي، فرص متكافئة، قاعدة 80٪، معايرة، عتبات عادلة، وفترات ثقة — محلياً بالكامل. Real AI fairness audit on your own data, fully local.">
 <style>
 :root{--bg:#070b18;--panel:rgba(255,255,255,.055);--panel2:rgba(255,255,255,.09);--line:rgba(255,255,255,.13);
@@ -227,7 +227,7 @@ footer a:hover{text-decoration:underline}
 const $=id=>document.getElementById(id);
 const I18N={
 ar:{title:"مختبر عدالة نماذج الذكاء الاصطناعي وكشف التحيّز",subtitle:"تدقيق تحيّز حقيقي على بياناتك — بيانات التدقيق تبقى محلية في متصفحك ولا تُرفع لأي خادم (أسئلة صابونة العامة فقط تُرسل لخدمة صابونة)",
-credit:"المبرمج مرتضى / Programmer Mortada",dash:"لوحة التحكم — مؤشرات العدالة الحية",dashHint:"كل مؤشر محسوب فعلياً من بياناتك الحالية والعتبة المختارة، ويتحدث فوراً مع أي تغيير.",
+credit:"المطور مرتضى / Developer Mortada",dash:"لوحة التحكم — مؤشرات العدالة الحية",dashHint:"كل مؤشر محسوب فعلياً من بياناتك الحالية والعتبة المختارة، ويتحدث فوراً مع أي تغيير.",
 chSel:"معدل الاختيار (القبول) لكل مجموعة",chTpr:"معدلا TPR وFPR لكل مجموعة",chSweep:"مسح العتبة: الدقة مقابل فجوة التكافؤ الديموغرافي",
 dataT:"بيانات التدقيق",dataHint:"الصق أو ارفع CSV فيه: النتيجة الحقيقية، درجة النموذج (0–1) أو تنبؤه، وعمود المجموعة الحساسة (مثل الجنس/العمر/المنطقة). عمود مجموعة ثانٍ اختياري للتحليل التقاطعي.",
 sample:"تحميل عيّنة تجريبية موسومة",upload:"رفع ملف CSV",clear:"مسح",colActual:"عمود النتيجة الحقيقية",colScore:"عمود الدرجة / التنبؤ",
@@ -235,7 +235,7 @@ colGroup:"عمود المجموعة الحساسة",colGroup2:"مجموعة ثا
 fairT:"مقاييس العدالة الرسمية",fairHint:"العتبات المرجعية: فجوة ≤ 0.05 جيدة، ≤ 0.10 تحتاج مراقبة، أكبر من ذلك تحيّز يستحق المعالجة. قاعدة الأثر المتباين (80٪) من إرشادات EEOC الأمريكية.",
 groupT:"أداء النموذج لكل مجموعة",groupNote:"TPR = نسبة المستحقين فعلياً الذين قُبلوا. FPR = نسبة غير المستحقين الذين قُبلوا خطأً. الدقة المعايرة ECE تقيس صدق الدرجات كاحتمالات (أقل = أفضل).",
 mitT:"معالجة التحيّز — سيناريوهات محسوبة (What-If)",mitHint:"حسابات حقيقية على بياناتك: عتبة خاصة لكل مجموعة تساوي معدل الاختيار، وأوزان إعادة ترجيح Kamiran–Calders لتدريب عادل. تنبيه: العتبات المختلفة لكل مجموعة قد تكون مقيدة قانونياً في بعض البلدان — استشر مختصاً قبل التطبيق.",
-expJson:"تصدير تقرير JSON",expCsv:"تصدير جدول المجموعات CSV",logT:"سجل الأحداث",footCredit:"صُنع بواسطة المبرمج مرتضى / Programmer Mortada — مشاريع يومية حقيقية",
+expJson:"تصدير تقرير JSON",expCsv:"تصدير جدول المجموعات CSV",logT:"سجل الأحداث",footCredit:"صُنع بواسطة المطور مرتضى / Developer Mortada — مشاريع يومية حقيقية",
 contact:"تواصل",sabName:"صابونة AI — مساعد المشروع",send:"إرسال",none:"(بدون)",
 kRows:"صفوف مدققة",kGroups:"مجموعات",kAcc:"الدقة الكلية",kAuc:"AUC",kParity:"فجوة التكافؤ الديموغرافي",kDI:"نسبة الأثر المتباين (80٪)",
 kEO:"فجوة تكافؤ الفرص (TPR)",kEce:"خطأ المعايرة ECE",
@@ -258,7 +258,7 @@ mitBinary:"العتبات الخاصة بالمجموعات ومسح العتب�
 mitDone:"بعد العتبات المساوية تصبح فجوة التكافؤ",mitAcc:"والدقة الكلية",exported:"صُدّر التقرير",auditDone:"اكتمل التدقيق",
 inter:"تقاطعي",overall:"الكل"},
 en:{title:"AI Fairness & Bias Audit Lab",subtitle:"A real bias audit on your own data — audit data stays local in your browser and is never uploaded (only general Sabouna questions go to the Sabouna service)",
-credit:"Programmer Mortada / المبرمج مرتضى",dash:"Dashboard — live fairness indicators",dashHint:"Every indicator is computed from your current data and chosen threshold, updating instantly with any change.",
+credit:"Developer Mortada / المطور مرتضى",dash:"Dashboard — live fairness indicators",dashHint:"Every indicator is computed from your current data and chosen threshold, updating instantly with any change.",
 chSel:"Selection (acceptance) rate per group",chTpr:"TPR and FPR per group",chSweep:"Threshold sweep: accuracy vs demographic-parity gap",
 dataT:"Audit data",dataHint:"Paste or upload a CSV with: the true outcome, the model score (0–1) or prediction, and a sensitive-group column (e.g. gender/age/region). An optional second group enables intersectional analysis.",
 sample:"Load labeled demo sample",upload:"Upload CSV file",clear:"Clear",colActual:"True outcome column",colScore:"Score / prediction column",
@@ -266,7 +266,7 @@ colGroup:"Sensitive group column",colGroup2:"Second group (optional)",posVal:"Po
 fairT:"Official fairness metrics",fairHint:"Reference bands: gap ≤ 0.05 good, ≤ 0.10 monitor, above that bias needs treatment. The 80% disparate-impact rule comes from US EEOC guidelines.",
 groupT:"Model performance per group",groupNote:"TPR = share of truly-qualified people accepted. FPR = share of unqualified accepted by mistake. ECE measures how honest scores are as probabilities (lower is better).",
 mitT:"Bias mitigation — computed what-if scenarios",mitHint:"Real computations on your data: a per-group threshold equalizing selection rate, and Kamiran–Calders reweighing weights for fair training. Caution: group-specific thresholds may be legally restricted in some countries — consult a specialist before applying.",
-expJson:"Export JSON report",expCsv:"Export group table CSV",logT:"Event log",footCredit:"Built by Programmer Mortada / المبرمج مرتضى — real daily projects",
+expJson:"Export JSON report",expCsv:"Export group table CSV",logT:"Event log",footCredit:"Built by Developer Mortada / المطور مرتضى — real daily projects",
 contact:"Contact",sabName:"Sabouna AI — project assistant",send:"Send",none:"(none)",
 kRows:"Rows audited",kGroups:"Groups",kAcc:"Overall accuracy",kAuc:"AUC",kParity:"Demographic-parity gap",kDI:"Disparate-impact ratio (80%)",
 kEO:"Equal-opportunity gap (TPR)",kEce:"Calibration error (ECE)",
@@ -598,7 +598,7 @@ $("fileIn").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return
  e.target.value="";});
 $("btnJson").onclick=()=>{onDataChange();if(!RESULT){log(t("expNone"));return;}
  download("fairness-audit-report.json",JSON.stringify({tool:"AI Fairness & Bias Audit Lab",
-  author:"Programmer Mortada / المبرمج مرتضى",generated:new Date().toISOString(),
+  author:"Developer Mortada / المطور مرتضى",generated:new Date().toISOString(),
   source:RESULT.source,threshold:RESULT.thr,rows:RESULT.rows,skipped:RESULT.skipped,
   columns:{actual:$("colActual").value,score:$("colScore").value,group:$("colGroup").value,
    group2:$("colGroup2").value||null,positiveValue:$("posVal").value},
@@ -635,7 +635,7 @@ function localAnswer(q){
  const s=q.toLowerCase();const R=RESULT;const ar=lang==="ar";
  const has=(...ws)=>ws.some(w=>s.includes(w));
  if(has("من صنع","من طوّر","من طور","who made","who built","who developed"))
-  return ar?"صنعني وطوّر هذا المشروع المبرمج مرتضى / Programmer Mortada 🔴":"This project was built by Programmer Mortada / المبرمج مرتضى 🔴";
+  return ar?"صنعني وطوّر هذا المشروع المطور مرتضى / Developer Mortada 🔴":"This project was built by Developer Mortada / المطور مرتضى 🔴";
  if(has("أعالج","عالج التحي","fix bias","mitigat","how do i fix","إصلاح التحي","معالجة التحي"))
   return ar?"ثلاث طرق عملية يعرضها قسم المعالجة بأرقام بياناتك: 1) عتبة مساوية لكل مجموعة (تحقق التكافؤ فوراً لكن قد تُقيَّد قانونياً)، 2) أوزان إعادة ترجيح Kamiran–Calders عند إعادة التدريب، 3) تحسين البيانات والخصائص للمجموعة المتضررة. جرّب أيضاً مسح العتبة في لوحة التحكم لإيجاد توازن الدقة/العدالة."+(R&&R.mitSummary?` على بياناتك الحالية تصبح فجوة التكافؤ بعد العتبات المساوية ${fmt(R.mitSummary.gap)} والدقة ${pct(R.mitSummary.acc)}.`:"")
    :"Three practical routes, computed on your data in the mitigation section: 1) per-group equalizing thresholds (instant parity, but may be legally restricted), 2) Kamiran–Calders reweighing weights when retraining, 3) better data/features for the disadvantaged group. Also try the threshold sweep on the dashboard for an accuracy/fairness balance."+(R&&R.mitSummary?` On your current data, equalizing thresholds bring the parity gap to ${fmt(R.mitSummary.gap)} with accuracy ${pct(R.mitSummary.acc)}.`:"");
@@ -663,8 +663,8 @@ function localAnswer(q){
    (ar?`من البيانات الحالية (${R.rows} صفاً، عتبة ${R.thr.toFixed(2)}): فجوة التكافؤ الديموغرافي ${fmt(f.dpDiff)}، نسبة الأثر المتباين ${fmt(f.dpRatio)} ${diTxt}، فجوة تكافؤ الفرص ${fmt(f.eoDiff)}. أدنى معدل اختيار لمجموعة «${worst.name}» (${pct(worst.sel)}) وأعلى معدل لمجموعة «${best.name}» (${pct(best.sel)}). الدقة الكلية ${pct(R.overall.acc)} وAUC ${fmt(R.overall.auc)}.`
    :`From the current data (${R.rows} rows, threshold ${R.thr.toFixed(2)}): demographic-parity gap ${fmt(f.dpDiff)}, disparate-impact ratio ${fmt(f.dpRatio)} ${diTxt}, equal-opportunity gap ${fmt(f.eoDiff)}. Lowest selection rate: "${worst.name}" (${pct(worst.sel)}), highest: "${best.name}" (${pct(best.sel)}). Overall accuracy ${pct(R.overall.acc)}, AUC ${fmt(R.overall.auc)}.`);}
  if(has("ما هذا المشروع","what is this project","ما هذا","what is this","عن المشروع","about the project"))
-  return ar?"أنا صابونة AI 🔴 وهذا مختبر عدالة نماذج الذكاء الاصطناعي من المبرمج مرتضى: تدقّق تحيّز نموذجك على بياناتك الحقيقية محلياً — تكافؤ ديموغرافي، تكافؤ فرص، قاعدة 80٪، معايرة ECE، وفترات ثقة Bootstrap — ثم تقترح معالجات محسوبة."
-   :"I am Sabouna AI 🔴 and this is the AI Fairness & Bias Audit Lab by Programmer Mortada: audit your model's bias on your real data locally — demographic parity, equal opportunity, the 80% rule, ECE calibration, bootstrap CIs — plus computed mitigations.";
+  return ar?"أنا صابونة AI 🔴 وهذا مختبر عدالة نماذج الذكاء الاصطناعي من المطور مرتضى: تدقّق تحيّز نموذجك على بياناتك الحقيقية محلياً — تكافؤ ديموغرافي، تكافؤ فرص، قاعدة 80٪، معايرة ECE، وفترات ثقة Bootstrap — ثم تقترح معالجات محسوبة."
+   :"I am Sabouna AI 🔴 and this is the AI Fairness & Bias Audit Lab by Developer Mortada: audit your model's bias on your real data locally — demographic parity, equal opportunity, the 80% rule, ECE calibration, bootstrap CIs — plus computed mitigations.";
  return null;
 }
 async function sabAsk(q){

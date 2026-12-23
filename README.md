@@ -1,6 +1,6 @@
 # مختبر عدالة نماذج الذكاء الاصطناعي وكشف التحيّز | AI Fairness & Bias Audit Lab
 
-**المبرمج مرتضى / Programmer Mortada**
+**المطور مرتضى / Developer Mortada**
 
 🔗 المعاينة الحية / Live preview: https://murtaza-omr.github.io/ai-fairness-bias-audit-lab/
 
@@ -33,4 +33,4 @@ A real AI fairness audit on your own data, fully local in the browser (nothing i
 - Instagram: [@hd34](https://instagram.com/hd34)
 - Phone: [+1 763 342 2732](tel:+17633422732) · [+44 7576 061496](tel:+447576061496)
 
-**المبرمج مرتضى / Programmer Mortada**
+**المطور مرتضى / Developer Mortada**
